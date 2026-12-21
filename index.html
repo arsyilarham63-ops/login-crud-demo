@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & CRUD Akun</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background: radial-gradient(circle at top left, #e2eaff, transparent 38%), #f3f6fb;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .card {
+      width: min(100%, 980px);
+      overflow: hidden;
+      border: 1px solid #e3e8f1;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 24px 70px #24355b18;
+    }
+
+    .login-card { width: min(100%, 980px); padding: 14px; }
+    .login-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 510px; }
+    .login-visual {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      margin: 4px;
+      padding: 34px 34px 18px;
+      border-radius: 22px;
+      color: #fff;
+      background: linear-gradient(145deg, #5868f2 4%, #5e63eb 64%, #7964ed);
+    }
+    .login-visual::before, .login-visual::after {
+      position: absolute;
+      z-index: -1;
+      border: 1px solid #ffffff25;
+      border-radius: 50%;
+      content: "";
+    }
+    .login-visual::before { width: 290px; height: 290px; top: -150px; right: -80px; }
+    .login-visual::after { width: 220px; height: 220px; bottom: -120px; left: -80px; }
+    .visual-copy, .artwork { position: relative; }
+    .visual-tag { color: #e2e6ff; font-size: .73rem; font-weight: 800; letter-spacing: .14em; }
+    .visual-copy h2 { max-width: 330px; margin: 20px 0 12px; font-size: clamp(1.7rem, 3vw, 2.25rem); line-height: 1.13; }
+    .visual-copy p { max-width: 320px; margin: 0; color: #e2e6ff; font-size: .91rem; line-height: 1.6; }
+    .artwork { min-height: 245px; }
+    .art-window {
+      position: absolute;
+      right: 7%;
+      bottom: 12px;
+      left: 7%;
+      height: 172px;
+      padding: 16px 18px;
+      border: 1px solid #ffffff75;
+      border-radius: 17px;
+      background: #ffffffed;
+      box-shadow: 0 22px 40px #272a8a45;
+      transform: rotate(-2deg);
+    }
+    .art-window-header { display: flex; align-items: center; gap: 5px; margin-bottom: 15px; }
+    .art-window-header i { width: 7px; height: 7px; border-radius: 50%; background: #cbd1e7; }
+    .art-window-header i:first-child { background: #ff9a9e; }
+    .art-window-header i:nth-child(2) { background: #ffd274; }
+    .art-window-header i:nth-child(3) { background: #74d6b1; }
+    .art-content { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; }
+    .art-lines { display: grid; align-content: start; gap: 8px; padding-top: 5px; }
+    .art-line { display: block; height: 7px; border-radius: 9px; background: #e6e9f4; }
+    .art-line.short { width: 54%; }
+    .art-line.medium { width: 78%; }
+    .art-line.accent { width: 66%; background: #7480f4; }
+    .art-chart { display: flex; height: 84px; align-items: end; gap: 8px; padding: 10px 12px 0; border-radius: 10px; background: #f0f2ff; }
+    .art-chart i { flex: 1; border-radius: 5px 5px 0 0; background: #929bf7; }
+    .art-chart i:nth-child(1) { height: 34%; }
+    .art-chart i:nth-child(2) { height: 62%; }
+    .art-chart i:nth-child(3) { height: 46%; }
+    .art-chart i:nth-child(4) { height: 84%; background: #5968f2; }
+    .art-chart i:nth-child(5) { height: 68%; }
+    .art-popout {
+      position: absolute;
+      right: 0;
+      bottom: 120px;
+      display: flex;
+      width: 138px;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid #ffffffa8;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 12px 26px #272a8a30;
+      transform: rotate(4deg);
+    }
+    .popout-dot { width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; background: linear-gradient(145deg, #ffcb82, #f58b9f); }
+    .art-popout .art-line { width: 78px; height: 6px; }
+    .login-form-panel { display: flex; flex-direction: column; justify-content: center; padding: 38px 42px; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 22px; color: #5365e8; font-size: 1rem; font-weight: 850; }
+    .brand-mark { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 10px; color: #fff; background: #5968f2; font-size: .9rem; }
+    .login-heading { margin-bottom: 23px; text-align: center; }
+    .login-heading .eyebrow { margin-bottom: 8px; }
+    .login-heading h1 { font-size: clamp(1.7rem, 3vw, 2rem); }
+    .login-heading .muted { margin: 8px 0 0; font-size: .9rem; }
+    .welcome-card { width: min(100%, 480px); padding: 36px; text-align: center; }
+    .welcome-card .eyebrow { margin-top: 4px; }
+    .welcome-card .muted { margin: 12px 0 0; }
+    .welcome-card .button { margin: 22px 6px 0; }
+    .workspace { padding: 32px; }
+    .eyebrow { margin: 0 0 8px; color: #5268d8; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); }
+    .muted { color: #68748a; line-height: 1.55; }
+    label { display: block; margin: 16px 0 7px; font-size: .9rem; font-weight: 700; }
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #d6ddeb;
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, select:focus { border-color: #5268d8; box-shadow: 0 0 0 3px #5268d822; }
+    .password-field { position: relative; }
+    .password-field input { padding-right: 50px; }
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      color: #78839a;
+      background: transparent;
+      transform: translateY(-50%);
+    }
+    .password-toggle:hover { color: #465bd1; background: #edf0ff; }
+    .password-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+    .password-toggle .eye-open { display: none; }
+    .password-toggle .eye-closed { display: block; }
+    .password-toggle[aria-pressed="true"] .eye-open { display: block; }
+    .password-toggle[aria-pressed="true"] .eye-closed { display: none; }
+
+    .button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      color: #fff;
+      background: #465bd1;
+      font-weight: 750;
+    }
+    .button:hover { background: #3649b8; }
+    .button:disabled { cursor: not-allowed; opacity: .55; }
+    .button.secondary { color: #34415d; background: #edf0f7; }
+    .button.secondary:hover { background: #e0e5f0; }
+    .button.danger { background: #c33b4b; }
+    .button.danger:hover { background: #a92c3b; }
+    .login-card .button { width: 100%; margin-top: 20px; }
+
+    .notice, .message { padding: 12px 14px; border-radius: 10px; font-size: .9rem; line-height: 1.45; }
+    .notice { margin-top: 18px; color: #68748a; font-size: .78rem; line-height: 1.6; text-align: center; }
+    .message { display: none; margin-top: 14px; }
+    .message.error { display: block; color: #922b39; background: #fff0f1; }
+    .message.success { display: block; color: #176345; background: #eaf8f1; }
+    .hidden { display: none !important; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .topbar p { margin: 8px 0 0; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .badge { display: inline-block; padding: 5px 9px; border-radius: 99px; color: #4051bd; background: #edf0ff; font-size: .8rem; font-weight: 750; }
+    .role-badge { display: inline-block; padding: 4px 8px; border-radius: 99px; color: #4051bd; background: #edf0ff; font-size: .78rem; font-weight: 750; }
+    .role-badge.visitor { color: #176345; background: #eaf8f1; }
+    .table-wrap { overflow-x: auto; margin-top: 22px; border: 1px solid #e5e9f1; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid #edf0f5; white-space: nowrap; }
+    th { color: #58647b; background: #f8f9fc; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .status { color: #147047; font-weight: 700; }
+    .status.locked { color: #b42d3c; }
+    .actions { display: flex; gap: 7px; }
+    .actions .button { padding: 7px 10px; font-size: .82rem; }
+    .form-panel { margin-top: 24px; padding: 20px; border: 1px solid #e5e9f1; border-radius: 14px; background: #fbfcfe; }
+    .form-panel h2 { margin: 0 0 4px; font-size: 1.1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .form-actions { display: flex; gap: 9px; margin-top: 18px; }
+    .form-actions .button { width: auto; margin: 0; }
+
+    @media (max-width: 760px) {
+      .login-layout { grid-template-columns: 1fr; }
+      .login-visual { min-height: 350px; }
+      .artwork { min-height: 185px; }
+      .art-window { height: 142px; }
+      .art-chart { height: 61px; }
+      .art-popout { bottom: 98px; }
+      .login-form-panel { padding: 30px 24px; }
+    }
+
+    @media (max-width: 620px) {
+      .login-card, .welcome-card, .workspace { padding: 14px; }
+      .welcome-card, .workspace { padding: 24px 20px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="login-view" class="card login-card" aria-labelledby="login-title">
+      <div class="login-layout">
+        <aside class="login-visual" aria-label="Informasi aplikasi">
+          <div class="visual-copy">
+            <span class="visual-tag">APLIKASI CRUD</span>
+            <h2>Kelola akun dengan lebih mudah</h2>
+            <p>Masuk untuk mengelola data pengguna melalui dashboard yang sederhana dan praktis.</p>
+          </div>
+          <div class="artwork" aria-hidden="true">
+            <div class="art-window">
+              <div class="art-window-header"><i></i><i></i><i></i></div>
+              <div class="art-content">
+                <div class="art-lines">
+                  <span class="art-line accent"></span>
+                  <span class="art-line medium"></span>
+                  <span class="art-line short"></span>
+                  <span class="art-line medium"></span>
+                </div>
+                <div class="art-chart"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="art-popout"><span class="popout-dot"></span><span class="art-line"></span></div>
+          </div>
+        </aside>
+
+        <div class="login-form-panel">
+          <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Login CRUD</span></div>
+          <div class="login-heading">
+            <p class="eyebrow">Akses akun Anda</p>
+            <h1 id="login-title">Selamat Datang Kembali</h1>
+            <p class="muted">Masuk untuk membuka akses sesuai role akun Anda.</p>
+          </div>
+          <form id="login-form">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" autocomplete="username" placeholder="Masukkan username" required>
+            <label for="login-password">Password</label>
+            <div class="password-field">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+              <button id="toggle-login-password" class="password-toggle" type="button" aria-label="Tampilkan password" aria-controls="login-password" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4-.8"></path></svg>
+              </button>
+            </div>
+            <button id="login-button" class="button" type="submit">Masuk</button>
+          </form>
+          <div id="login-message" class="message" role="alert" aria-live="polite"></div>
+          <div class="notice">
+            Demo Admin: <strong>admin / admin123</strong><br>
+            Demo Pengunjung: <strong>pengunjung / tamu123</strong><br>
+            Akses ditentukan dari role akun.<br>
+            Maksimal 3 kali salah. Setelah itu username akan dikunci.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="welcome-view" class="card welcome-card hidden" aria-labelledby="welcome-title">
+      <p class="eyebrow">Login berhasil</p>
+      <h1 id="welcome-title">Selamat datang!</h1>
+      <p id="welcome-copy" class="muted">Anda berhasil masuk ke aplikasi.</p>
+      <button id="open-dashboard" class="button hidden" type="button">Lanjut ke dashboard</button>
+      <button id="welcome-logout" class="button secondary" type="button">Keluar</button>
+    </section>
+
+    <section id="app-view" class="card workspace hidden" aria-labelledby="app-title">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Dashboard admin</p>
+          <h1 id="app-title">Kelola akun</h1>
+          <p class="muted">Tambah, lihat, ubah, atau hapus akun pengguna.</p>
+        </div>
+        <div class="top-actions">
+          <span id="current-user" class="badge"></span>
+          <button id="logout-button" class="button secondary" type="button">Keluar</button>
+        </div>
+      </header>
+
+      <div id="app-message" class="message" role="status" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Percobaan gagal</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="account-list"></tbody>
+        </table>
+      </div>
+
+      <form id="account-form" class="form-panel">
+        <h2 id="form-title">Tambah akun</h2>
+        <p class="muted">Password wajib diisi saat membuat akun. Saat mengubah, kosongkan jika tidak ingin menggantinya.</p>
+        <div class="form-grid">
+          <div>
+            <label for="account-username">Username</label>
+            <input id="account-username" autocomplete="off" required>
+          </div>
+          <div>
+            <label for="account-password">Password</label>
+            <div class="password-field">
+              <input id="account-password" type="password" autocomplete="new-password">
+              <button id="toggle-account-password" class="password-toggle" type="button" aria-label="Tampilkan password" aria-controls="account-password" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4-.8"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="account-role">Role</label>
+            <select id="account-role" required>
+              <option value="visitor">Pengunjung</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="save-account" class="button" type="submit">Simpan akun</button>
+          <button id="cancel-edit" class="button secondary hidden" type="button">Batal</button>
+        </div>
+      </form>
+      <p class="muted">Demo lokal: data disimpan di browser ini dan password tidak dienkripsi. Jangan gunakan untuk data atau layanan produksi.</p>
+    </section>
+  </main>
+
+  <script>
+    const ACCOUNTS_KEY = "login-crud-accounts-v1";
+    const UNKNOWN_ATTEMPTS_KEY = "login-crud-unknown-attempts-v1";
+    const ROLE_MIGRATION_KEY = "login-crud-role-migration-v1";
+    const MAX_ATTEMPTS = 3;
+    const $ = (id) => document.getElementById(id);
+
+    function readJson(key, fallback) {
+      const value = localStorage.getItem(key);
+      return value === null ? fallback : JSON.parse(value);
+    }
+
+    function getAccounts() {
+      const stored = readJson(ACCOUNTS_KEY, null);
+      if (stored === null) {
+        const seeded = [
+          { username: "admin", password: "admin123", role: "admin", failedAttempts: 0 },
+          { username: "pengunjung", password: "tamu123", role: "visitor", failedAttempts: 0 }
+        ];
+        saveAccounts(seeded);
+        localStorage.setItem(ROLE_MIGRATION_KEY, "done");
+        return seeded;
+      }
+      if (!Array.isArray(stored)) throw new Error("Data akun di browser tidak valid.");
+      let changed = false;
+      stored.forEach((account) => {
+        if (!account.role) {
+          account.role = account.username.toLowerCase() === "admin" ? "admin" : "visitor";
+          changed = true;
+        }
+        if (account.role !== "admin" && account.role !== "visitor") {
+          throw new Error("Role akun " + account.username + " tidak valid.");
+        }
+      });
+      const needsRoleMigration = localStorage.getItem(ROLE_MIGRATION_KEY) !== "done";
+      if (needsRoleMigration && !stored.some((account) => account.username.toLowerCase() === "pengunjung")) {
+        stored.push({ username: "pengunjung", password: "tamu123", role: "visitor", failedAttempts: 0 });
+        changed = true;
+      }
+      if (changed) saveAccounts(stored);
+      if (needsRoleMigration) localStorage.setItem(ROLE_MIGRATION_KEY, "done");
+      return stored;
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function showMessage(element, text, kind) {
+      element.textContent = text;
+      element.className = "message " + kind;
+    }
+
+    function bindPasswordToggle(inputId, buttonId) {
+      const input = $(inputId);
+      const button = $(buttonId);
+      const setVisibility = (visible) => {
+        input.type = visible ? "text" : "password";
+        button.setAttribute("aria-pressed", String(visible));
+        button.setAttribute("aria-label", visible ? "Sembunyikan password" : "Tampilkan password");
+      };
+      button.addEventListener("click", () => setVisibility(input.type === "password"));
+      setVisibility(false);
+      return () => setVisibility(false);
+    }
+
+    const hideLoginPassword = bindPasswordToggle("login-password", "toggle-login-password");
+    const hideAccountPassword = bindPasswordToggle("account-password", "toggle-account-password");
+
+    function setLoggedIn(username) {
+      const account = getAccounts().find((item) => item.username === username);
+      if (!account) throw new Error("Akun tidak ditemukan.");
+      const isAdmin = account.role === "admin";
+      sessionStorage.setItem("login-crud-current-user", username);
+      $("current-user").textContent = username;
+      $("welcome-title").textContent = "Selamat datang, " + username + "!";
+      $("welcome-copy").textContent = isAdmin
+        ? "Anda berhasil login sebagai Admin. Lanjutkan ke dashboard untuk mengelola akun."
+        : "Anda berhasil login sebagai Pengunjung. Akses Anda hanya mencakup halaman sambutan.";
+      $("open-dashboard").classList.toggle("hidden", !isAdmin);
+      $("login-view").classList.add("hidden");
+      $("app-view").classList.add("hidden");
+      $("welcome-view").classList.remove("hidden");
+    }
+
+    function setLoggedOut() {
+      sessionStorage.removeItem("login-crud-current-user");
+      $("app-view").classList.add("hidden");
+      $("welcome-view").classList.add("hidden");
+      $("login-view").classList.remove("hidden");
+      $("login-form").reset();
+      hideLoginPassword();
+      resetAccountForm();
+      $("login-message").className = "message";
+    }
+
+    function openDashboard() {
+      const username = sessionStorage.getItem("login-crud-current-user");
+      const account = getAccounts().find((item) => item.username === username);
+      if (!account || account.role !== "admin") {
+        $("welcome-copy").textContent = "Dashboard hanya tersedia untuk akun Admin.";
+        $("open-dashboard").classList.add("hidden");
+        return;
+      }
+      $("welcome-view").classList.add("hidden");
+      $("app-view").classList.remove("hidden");
+      renderAccounts();
+    }
+
+    function renderAccounts() {
+      const rows = $("account-list");
+      rows.replaceChildren();
+      getAccounts().forEach((account) => {
+        const row = document.createElement("tr");
+        const username = document.createElement("td");
+        username.textContent = account.username;
+        const roleCell = document.createElement("td");
+        const roleBadge = document.createElement("span");
+        roleBadge.className = "role-badge" + (account.role === "visitor" ? " visitor" : "");
+        roleBadge.textContent = account.role === "admin" ? "Admin" : "Pengunjung";
+        roleCell.append(roleBadge);
+        const statusCell = document.createElement("td");
+        const locked = account.failedAttempts >= MAX_ATTEMPTS;
+        statusCell.textContent = locked ? "Terkunci" : "Aktif";
+        statusCell.className = locked ? "status locked" : "status";
+        const attempts = document.createElement("td");
+        attempts.textContent = (account.failedAttempts || 0) + " / " + MAX_ATTEMPTS;
+        const actions = document.createElement("td");
+        actions.className = "actions";
+        actions.append(
+          makeButton("Ubah", "secondary", () => beginEdit(account.username)),
+          makeButton(locked ? "Buka kunci" : "Hapus", locked ? "secondary" : "danger", () => {
+            if (locked) unlockAccount(account.username);
+            else deleteAccount(account.username);
+          })
+        );
+        row.append(username, roleCell, statusCell, attempts, actions);
+        rows.append(row);
+      });
+    }
+
+    function makeButton(text, style, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button " + style;
+      button.textContent = text;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function beginEdit(username) {
+      const account = getAccounts().find((item) => item.username === username);
+      if (!account) throw new Error("Akun tidak ditemukan.");
+      $("account-username").value = account.username;
+      $("account-username").dataset.originalUsername = account.username;
+      $("account-password").value = "";
+      $("account-password").required = false;
+      hideAccountPassword();
+      $("account-role").value = account.role;
+      $("form-title").textContent = "Ubah akun";
+      $("save-account").textContent = "Simpan perubahan";
+      $("cancel-edit").classList.remove("hidden");
+      $("account-username").focus();
+    }
+
+    function resetAccountForm() {
+      $("account-form").reset();
+      delete $("account-username").dataset.originalUsername;
+      $("account-password").required = true;
+      hideAccountPassword();
+      $("account-role").value = "visitor";
+      $("form-title").textContent = "Tambah akun";
+      $("save-account").textContent = "Simpan akun";
+      $("cancel-edit").classList.add("hidden");
+    }
+
+    function unlockAccount(username) {
+      const accounts = getAccounts();
+      const account = accounts.find((item) => item.username === username);
+      if (!account) throw new Error("Akun tidak ditemukan.");
+      account.failedAttempts = 0;
+      saveAccounts(accounts);
+      renderAccounts();
+      showMessage($("app-message"), "Akun " + username + " berhasil dibuka kuncinya.", "success");
+    }
+
+    function deleteAccount(username) {
+      if (username === sessionStorage.getItem("login-crud-current-user")) {
+        showMessage($("app-message"), "Akun yang sedang digunakan tidak dapat dihapus.", "error");
+        return;
+      }
+      if (!window.confirm("Hapus akun " + username + "?")) return;
+      saveAccounts(getAccounts().filter((account) => account.username !== username));
+      renderAccounts();
+      showMessage($("app-message"), "Akun berhasil dihapus.", "success");
+    }
+
+    $("login-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = $("login-username").value.trim();
+      const password = $("login-password").value;
+      const normalized = username.toLowerCase();
+      try {
+        const accounts = getAccounts();
+        const account = accounts.find((item) => item.username.toLowerCase() === normalized);
+        const unknownAttempts = readJson(UNKNOWN_ATTEMPTS_KEY, {});
+        const currentAttempts = account ? (account.failedAttempts || 0) : (unknownAttempts[normalized] || 0);
+
+        if (currentAttempts >= MAX_ATTEMPTS) {
+          showMessage($("login-message"), "Akses ditolak. Username ini terkunci setelah 3 kali percobaan gagal.", "error");
+          return;
+        }
+
+        if (account && account.password === password) {
+          account.failedAttempts = 0;
+          saveAccounts(accounts);
+          delete unknownAttempts[normalized];
+          localStorage.setItem(UNKNOWN_ATTEMPTS_KEY, JSON.stringify(unknownAttempts));
+          $("login-form").reset();
+          hideLoginPassword();
+          setLoggedIn(account.username);
+          return;
+        }
+
+        if (account) {
+          account.failedAttempts = currentAttempts + 1;
+          saveAccounts(accounts);
+        } else {
+          unknownAttempts[normalized] = currentAttempts + 1;
+          localStorage.setItem(UNKNOWN_ATTEMPTS_KEY, JSON.stringify(unknownAttempts));
+        }
+
+        const remaining = MAX_ATTEMPTS - currentAttempts - 1;
+        const message = remaining <= 0
+          ? "Akses ditolak. Username ini terkunci setelah 3 kali percobaan gagal."
+          : "Username atau password salah. Sisa percobaan: " + remaining + ".";
+        showMessage($("login-message"), message, "error");
+      } catch (error) {
+        showMessage($("login-message"), "Gagal memproses login: " + error.message, "error");
+      }
+    });
+
+    $("account-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = $("account-username").value.trim();
+      const password = $("account-password").value;
+      const role = $("account-role").value;
+      const originalUsername = $("account-username").dataset.originalUsername;
+      if (!username) return;
+      try {
+        const accounts = getAccounts();
+        const duplicate = accounts.some((account) =>
+          account.username.toLowerCase() === username.toLowerCase() && account.username !== originalUsername
+        );
+        if (duplicate) {
+          showMessage($("app-message"), "Username sudah digunakan.", "error");
+          return;
+        }
+
+        if (originalUsername) {
+          const account = accounts.find((item) => item.username === originalUsername);
+          if (!account) throw new Error("Akun yang akan diubah tidak ditemukan.");
+          if (originalUsername === sessionStorage.getItem("login-crud-current-user") && role !== "admin") {
+            showMessage($("app-message"), "Role akun Admin yang sedang digunakan tidak dapat diubah menjadi Pengunjung.", "error");
+            return;
+          }
+          account.username = username;
+          if (password) account.password = password;
+          account.role = role;
+          if (originalUsername === sessionStorage.getItem("login-crud-current-user")) {
+            sessionStorage.setItem("login-crud-current-user", username);
+            $("current-user").textContent = username;
+          }
+        } else {
+          if (!password) {
+            showMessage($("app-message"), "Password wajib diisi untuk akun baru.", "error");
+            return;
+          }
+          accounts.push({ username, password, role, failedAttempts: 0 });
+        }
+
+        saveAccounts(accounts);
+        resetAccountForm();
+        renderAccounts();
+        showMessage($("app-message"), "Data akun berhasil disimpan.", "success");
+      } catch (error) {
+        showMessage($("app-message"), "Gagal menyimpan akun: " + error.message, "error");
+      }
+    });
+
+    $("cancel-edit").addEventListener("click", resetAccountForm);
+    $("open-dashboard").addEventListener("click", openDashboard);
+    $("logout-button").addEventListener("click", setLoggedOut);
+    $("welcome-logout").addEventListener("click", setLoggedOut);
+
+    try {
+      getAccounts();
+      const currentUser = sessionStorage.getItem("login-crud-current-user");
+      if (currentUser && getAccounts().some((account) => account.username === currentUser)) setLoggedIn(currentUser);
+    } catch (error) {
+      $("login-button").disabled = true;
+      showMessage($("login-message"), "Gagal memuat data akun: " + error.message, "error");
+    }
+  </script>
+</body>
+</html>
